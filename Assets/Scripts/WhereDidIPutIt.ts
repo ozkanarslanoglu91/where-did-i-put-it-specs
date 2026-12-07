@@ -2,10 +2,12 @@ import {IK} from "InteractionKit.lspkg/IK"
 import {Interactable} from "InteractionKit.lspkg/Components/Interaction/Interactable/Interactable"
 import {InteractorInputType, InteractorTriggerType} from "InteractionKit.lspkg/Core/Interactor/Interactor"
 import {ReminderGeometry} from "./ReminderGeometry"
-import {createFoundAction, createReminderLabel} from "./ReminderUI"
+import {createFoundAction, createReminderLabel, FOUND_BUTTON_SIZE} from "./ReminderUI"
 
 const TABLE_WIDTH = 52
 const TABLE_DEPTH = 35
+const TABLE_TOP = 1
+const PREVIEW_TAP_SLOP = 0.025
 const MARKER_RADIUS = 3
 const CYAN = new vec4(0.20, 0.98, 0.83, 1)
 const WHITE = new vec4(0.91, 1, 0.98, 1)
@@ -53,6 +55,7 @@ export class WhereDidIPutIt extends BaseScriptComponent {
       this.buildPreviewProps()
       this.bindTableHalf("Left tabletop", -TABLE_WIDTH / 4)
       this.bindTableHalf("Right tabletop", TABLE_WIDTH / 4)
+      this.bindPreviewTap()
       return
     }
 
@@ -77,9 +80,57 @@ export class WhereDidIPutIt extends BaseScriptComponent {
     target.onTriggerStart.add(({interactor}) => {
       const point = interactor.targetHitPosition
       if (!point) return
-      const tableHeight = this.tabletop.getTransform().getWorldPosition().y + 1
+      const tableHeight = this.tabletop.getTransform().getWorldPosition().y + TABLE_TOP
       this.placeMark(new vec3(point.x, tableHeight, point.z))
     })
+  }
+
+  private bindPreviewTap(): void {
+    let touch: {id: number, position: vec2} | null = null
+    this.createEvent("TouchStartEvent").bind((event) => {
+      touch = {id: event.getTouchId(), position: event.getTouchPosition()}
+    })
+    this.createEvent("TouchEndEvent").bind((event) => {
+      if (!touch || touch.id !== event.getTouchId()) return
+      const start = touch.position
+      touch = null
+      if (event.isCancelled()) return
+      const end = event.getTouchPosition()
+      const dx = end.x - start.x
+      const dy = end.y - start.y
+      if (dx * dx + dy * dy > PREVIEW_TAP_SLOP * PREVIEW_TAP_SLOP) return
+      this.handlePreviewTap(end)
+    })
+  }
+
+  private handlePreviewTap(position: vec2): void {
+    const near = this.camera.screenSpaceToWorldSpace(position, 1)
+    const far = this.camera.screenSpaceToWorldSpace(position, 100)
+    if (this.markedPoint) {
+      if (!this.found.enabled) return
+      const hit = this.intersectPreviewPlane(this.found, near, far, "z", FOUND_BUTTON_SIZE.depth / 2)
+      if (!hit) return
+      const radius = FOUND_BUTTON_SIZE.height / 2
+      const capOffset = Math.max(0, Math.abs(hit.x) - (FOUND_BUTTON_SIZE.width / 2 - radius))
+      if (capOffset * capOffset + hit.y * hit.y <= radius * radius) this.clearMark()
+      return
+    }
+
+    if (!this.tabletop.enabled) return
+    const hit = this.intersectPreviewPlane(this.tabletop, near, far, "y", TABLE_TOP)
+    if (hit && Math.abs(hit.x) <= TABLE_WIDTH / 2 && Math.abs(hit.z) <= TABLE_DEPTH / 2) {
+      this.placeMark(this.tabletop.getTransform().getWorldTransform().multiplyPoint(hit))
+    }
+  }
+
+  private intersectPreviewPlane(object: SceneObject, near: vec3, far: vec3, axis: "y" | "z", offset: number): vec3 | null {
+    const inverse = object.getTransform().getInvertedWorldTransform()
+    const origin = inverse.multiplyPoint(near)
+    const direction = inverse.multiplyPoint(far).sub(origin)
+    // Both surfaces face their positive local axis. Ignore rays from under or behind them.
+    if (direction[axis] >= -0.0001) return null
+    const distance = (offset - origin[axis]) / direction[axis]
+    return distance >= 0 ? origin.add(direction.uniformScale(distance)) : null
   }
 
   private handlePhysicalPlacement(): void {
