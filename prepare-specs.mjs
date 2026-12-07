@@ -56,6 +56,8 @@ try {
   const project = join(samples, 'Base Template');
   const skill = join(project, '.agents', 'skills', 'plan-lens');
   cpSync(join(learn, 'skills', 'plan-lens'), skill, { recursive: true });
+  cpSync(join(learn, 'LICENSE'), join(skill, 'LICENSE'));
+  cpSync(join(samples, 'LICENSE.md'), join(project, 'SPECS-samples-LICENSE.md'));
   // Restore the authored scene, assets and design evidence over the verified kit.
   for (const name of ['BaseTemplate.esproj', 'Assets', 'devpost']) {
     const authored = join(source, name);
