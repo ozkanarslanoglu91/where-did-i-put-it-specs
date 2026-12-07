@@ -1,0 +1,71 @@
+- !<AssetImportMetadata/25267b2d-7b41-4837-9f1c-609fef562be2>
+  ImportedAssetIds:
+    TypeScriptAsset: !<reference> c1994047-7084-4913-af98-23ab9c5a5e0f
+  ImporterName: TypeScriptAssetImporter
+  PrimaryAsset: !<reference> c1994047-7084-4913-af98-23ab9c5a5e0f
+  PackageType: NotAPackage
+  LegacyPackagePolicy: ~
+  ExtraData:
+    {}
+  AssetDataMap:
+    TypeScriptAsset: !<own> b2b3d2ec-63f1-43ce-a468-a978cc5da73b
+  DependentFiles:
+    []
+  ImporterSettings: !<AssetImporterSettings>
+    {}
+  CompressionSettings: !<own> 00000000-0000-0000-0000-000000000000
+- !<TypeScriptAssetData/b2b3d2ec-63f1-43ce-a468-a978cc5da73b>
+  SvgIcon: ""
+  SetupScript:
+    code: ""
+  Description: ""
+  VersionMajor: 0
+  VersionMinor: 0
+  VersionPatch: 0
+  VersionPrerelease: ""
+  UpdateOrder: 0
+  RunInEditor: false
+  ComponentUid: 4d3d77b6-9a2f-4fdc-a352-6466fc50439b
+  ExportUid: 00000000-0000-0000-0000-000000000000
+  PackagePolicy: CanBeUnpacked
+  ScriptInputsHidden:
+    cameraObject: false
+    cue: false
+    flatMaterial: false
+    found: false
+    keyProp: false
+    label: false
+    marker: false
+    prompt: false
+    tabletop: false
+  ScriptTypesHidden:
+    {}
+  ReadMe: !<reference> 00000000-0000-0000-0000-000000000000
+  DeclarationFile: !<reference> 00000000-0000-0000-0000-000000000000
+  Tags:
+    []
+  Attachments:
+    []
+  DefaultScriptInputs:
+    - cameraObject: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+      flatMaterial: !<reference.Material> 00000000-0000-0000-0000-000000000000
+      tabletop: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+      keyProp: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+      prompt: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+      marker: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+      label: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+      found: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+      cue: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+  ScriptTypes:
+    -
+      {}
+  InputLines:
+    - // @input SceneObject cameraObject
+    - // @input Asset.Material flatMaterial
+    - // @input SceneObject tabletop
+    - // @input SceneObject keyProp
+    - // @input SceneObject prompt
+    - // @input SceneObject marker
+    - // @input SceneObject label
+    - // @input SceneObject found
+    - // @input SceneObject cue
